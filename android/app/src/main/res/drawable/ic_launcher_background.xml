@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Same blue gradient as the Home month card (lib/ui.dart kBlue). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient android:angle="270" android:startColor="#2F5BEA" android:endColor="#5B7FF5" />
+</shape>
