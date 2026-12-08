@@ -141,12 +141,14 @@ class _SavingFormState extends State<SavingForm> {
       ),
       TextField(
         controller: _amount,
-        keyboardType: TextInputType.number,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        inputFormatters: takaInput,
         decoration: InputDecoration(labelText: t('savingAmount'), prefixText: '৳ '),
       ),
       TextField(
         controller: _rate,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        inputFormatters: takaInput,
         decoration: InputDecoration(labelText: t('rate')),
       ),
       DateRow(label: t('maturity'), value: _maturity, onChanged: (d) => setState(() => _maturity = d)),

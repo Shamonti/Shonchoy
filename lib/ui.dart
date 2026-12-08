@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 
 import 'l10n.dart';
 import 'state.dart';
@@ -63,6 +64,9 @@ const _icons = {
 };
 
 IconData iconFor(Object? name) => _icons[name] ?? Icons.more_horiz;
+
+/// Money / rate fields: Latin or Bangla digits and a decimal point only.
+final takaInput = [FilteringTextInputFormatter.allow(RegExp(r'[0-9০-৯.]'))];
 
 /// White rounded card with a soft shadow.
 class AppCard extends StatelessWidget {
@@ -137,11 +141,13 @@ class _LoaderState<T> extends State<Loader<T>> {
   );
 }
 
-Future<bool> confirm(BuildContext context, String message) async =>
+/// Yes/No dialog. With [dismissible] false, only the two buttons close it (back/outside tap don't).
+Future<bool> confirm(BuildContext context, String message, {bool dismissible = true}) async =>
     await showDialog<bool>(
       context: context,
+      barrierDismissible: dismissible,
       builder: (c) => AlertDialog(
-        content: Text(message, style: const TextStyle(fontSize: 20)),
+        content: PopScope(canPop: dismissible, child: Text(message, style: const TextStyle(fontSize: 20))),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t('cancel'))),
           FilledButton(
@@ -159,7 +165,8 @@ void toast(BuildContext context, String message) => ScaffoldMessenger.of(context
   ..showSnackBar(SnackBar(content: Text(message, style: const TextStyle(fontSize: 18))));
 
 /// Simple form page: fields, an error line, Save, and Delete when editing.
-class FormPage extends StatelessWidget {
+/// Save is disabled while [onSave] runs, so a double tap can't store a record twice.
+class FormPage extends StatefulWidget {
   const FormPage({
     super.key,
     required this.title,
@@ -170,33 +177,54 @@ class FormPage extends StatelessWidget {
   });
   final String title;
   final List<Widget> fields;
-  final VoidCallback onSave;
+  final Future<void> Function() onSave;
   final VoidCallback? onDelete;
   final String? error;
 
   @override
+  State<FormPage> createState() => _FormPageState();
+}
+
+class _FormPageState extends State<FormPage> {
+  bool _saving = false;
+
+  Future<void> _save() async {
+    if (_saving) return;
+    setState(() => _saving = true);
+    try {
+      await widget.onSave();
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(title)),
+    appBar: AppBar(title: Text(widget.title)),
     body: ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        for (final f in fields) Padding(padding: const EdgeInsets.only(bottom: 16), child: f),
-        if (error != null)
+        for (final f in widget.fields) Padding(padding: const EdgeInsets.only(bottom: 16), child: f),
+        if (widget.error != null)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: Text(
-              error!,
+              widget.error!,
               style: const TextStyle(color: kOut, fontSize: 18, fontWeight: FontWeight.bold),
             ),
           ),
-        FilledButton.icon(icon: const Icon(Icons.check), label: Text(t('save')), onPressed: onSave),
-        if (onDelete != null) ...[
+        FilledButton.icon(
+          icon: const Icon(Icons.check),
+          label: Text(t('save')),
+          onPressed: _saving ? null : _save,
+        ),
+        if (widget.onDelete != null) ...[
           const SizedBox(height: 12),
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(foregroundColor: kOut, minimumSize: const Size.fromHeight(56)),
             icon: const Icon(Icons.delete),
             label: Text(t('delete')),
-            onPressed: onDelete,
+            onPressed: widget.onDelete,
           ),
         ],
       ],

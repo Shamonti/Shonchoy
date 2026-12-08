@@ -54,17 +54,32 @@ class Shell extends StatefulWidget {
 class _ShellState extends State<Shell> {
   int _tab = 0;
   late final AppLifecycleListener _life;
+  bool _asking = false;
 
   @override
   void initState() {
     super.initState();
-    _life = AppLifecycleListener(onPause: backup.flush); // upload pending changes when backgrounded
+    _life = AppLifecycleListener(
+      onPause: backup.flush, // upload pending changes when backgrounded
+      onResume: repo.refresh, // the month may have changed while away
+    );
+    backup.addListener(_askChoice);
   }
 
   @override
   void dispose() {
     _life.dispose();
+    backup.removeListener(_askChoice);
     super.dispose();
+  }
+
+  /// Phone and Google both hold records: she decides which one wins; closing the dialog doesn't count.
+  Future<void> _askChoice() async {
+    if (!backup.needsChoice || _asking) return;
+    _asking = true;
+    final useGoogle = await confirm(context, t('useGoogleBackup'), dismissible: false);
+    _asking = false;
+    await backup.choose(useGoogle);
   }
 
   @override
@@ -109,7 +124,15 @@ class _SignInPage extends StatelessWidget {
             const SizedBox(height: 16),
             Text(t('signInBody'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, height: 1.5)),
             const SizedBox(height: 32),
-            FilledButton.icon(icon: const Icon(Icons.login), label: Text(t('signIn')), onPressed: backup.signIn),
+            if (backup.failed) ...[
+              Text(t('signInFailed'), textAlign: TextAlign.center, style: const TextStyle(color: kOut, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 12),
+            ],
+            FilledButton.icon(
+              icon: const Icon(Icons.login),
+              label: Text(t('signIn')),
+              onPressed: backup.busy ? null : backup.signIn,
+            ),
             const SizedBox(height: 12),
             TextButton(onPressed: backup.skip, child: Text(t('later'))),
           ],

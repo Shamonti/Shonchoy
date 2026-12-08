@@ -46,6 +46,27 @@ class HomeScreen extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 12),
+            ListenableBuilder(
+              listenable: backup,
+              builder: (context, _) => !backup.ready || (backup.email != null && !backup.failed)
+                  ? const SizedBox.shrink()
+                  : AppCard(
+                      color: const Color(0xFFFDECEC),
+                      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsScreen())),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.cloud_off, color: kOut),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              t(backup.email == null ? 'backupOff' : 'notBackedUp'),
+                              style: const TextStyle(color: kOut, fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+            ),
             _MonthCard(income: d.totals.income, expense: d.totals.expense),
             const SizedBox(height: 4),
             Row(

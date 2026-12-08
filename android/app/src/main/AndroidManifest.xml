@@ -1,5 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Drive backup. Declared here rather than relying on a library to merge it in. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- allowBackup=false: Android's own backup would restore a stale database on reinstall,
+         which would then overwrite the newer Google Drive backup (lib/data/backup.dart). -->
     <application
+        android:allowBackup="false"
         android:label="সঞ্চয়"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">

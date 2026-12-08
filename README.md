@@ -28,8 +28,17 @@ Design notes for a 60+ user:
     - Automatically, when the phone has no data and a backup exists (a reinstall or new phone).
     - Manually from Settings, which asks for confirmation first.
   - **Safety:** a restore runs in a single transaction and is checked first, so a bad backup never wipes the phone's data.
-  - **When there's no internet:** the app keeps working. Settings shows "Not backed up" in red, and the upload retries on the next change.
-- There are no background jobs; the app only changes when she uses it.
+  - **Never overwrites a backup it hasn't seen:** a phone uploads only after it has checked Google's backup once.
+    - It has restored it, or Google had no backup yet.
+    - If both the phone and Google have records (she tapped "Later", added entries, then
+      connected), the app asks which one to keep. The dialog closes only through Yes or No.
+    - Until that check succeeds, for example on a new phone that started offline, uploads are
+      held back. Home and Settings show the backup in red.
+  - **When there's no internet:** the app keeps working. Settings and Home show "Not backed up" in red, and the upload retries on the next change.
+  - **Android's own app backup is off** (`allowBackup="false"`). Otherwise a reinstall could bring back a day-old database that then overwrites the newer Drive backup.
+  - **Lost Drive permission:** "Back up now" and "Restore" show Google's consent screen again.
+- **Double taps** on Save or "Rent received" record the item only once.
+- There are no background jobs. The app only changes when she uses it, and it reloads when it is reopened, so the 1st of a new month shows the new month.
 
 ## Code map
 ```
@@ -67,6 +76,8 @@ works fully offline, but backup fails.
    storeFile=shonchoy-release.jks
    ```
 4. `flutter build apk --release --dart-define=GOOGLE_SERVER_CLIENT_ID=<web client id>`
+   - Without `key.properties`, the release build stops on purpose. A debug-signed APK can't be
+     updated later without uninstalling, and uninstalling wipes the phone's data.
 5. Copy `build/app/outputs/flutter-apk/app-release.apk` to her phone, open it and allow
    "Install unknown apps".
 6. On first launch, tap **গুগল দিয়ে যুক্ত করুন** (Connect with Google) and pick her Gmail.
@@ -75,6 +86,10 @@ works fully offline, but backup fails.
 - [ ] Sign in, add 3 entries, and check that Settings shows a backup time.
 - [ ] Uninstall, reinstall and sign in. All the data should come back.
 - [ ] Turn on airplane mode, add an entry, and check it shows "Not backed up". Turn the internet back on, add or edit something, and check the backup succeeds.
+- [ ] **New phone, offline at first:** install with airplane mode on, sign in later, add an entry and go online. Check that the Drive backup is not replaced by that one entry: you are asked, or it restores.
+- [ ] **"Later", then connect:** tap "Later", add an entry, then connect in Settings. The keep-which-records dialog appears. Check both answers.
+- [ ] Double-tap Save and "Rent received": only one entry appears in History.
+- [ ] Leave the app open in the background across the 1st of a month, reopen it, and check Home shows the new month.
 - [ ] Switch the language and check every screen.
 - [ ] Watch her add the pension entry without help.
 

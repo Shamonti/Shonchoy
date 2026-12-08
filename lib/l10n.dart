@@ -28,7 +28,8 @@ int? parseTaka(String s) {
     return i >= 0 ? '$i' : c;
   }).join();
   final v = double.tryParse(latin);
-  return v == null ? null : (v * 100).round();
+  // Rejects pasted 'Infinity'/'NaN' (round() would throw) and absurd amounts.
+  return v == null || !v.isFinite || v < 0 || v >= 1e12 ? null : (v * 100).round();
 }
 
 const _bn = {
@@ -99,6 +100,10 @@ const _bn = {
   'notBackedUp': 'ব্যাকআপ হয়নি — ইন্টারনেট দেখুন',
   'backupDone': 'ব্যাকআপ হয়েছে ✓',
   'error': 'সমস্যা হয়েছে, আবার চেষ্টা করুন',
+  'signInFailed': 'যুক্ত করা যায়নি — ইন্টারনেট দেখে আবার চেষ্টা করুন',
+  'backupOff': 'ব্যাকআপ চালু নেই — চালু করতে চাপুন',
+  'useGoogleBackup':
+      'গুগলে আগের একটি ব্যাকআপ আছে।\n"হ্যাঁ" চাপলে ফোনের হিসাব মুছে গুগলের ব্যাকআপ বসবে।\n"না" চাপলে ফোনের হিসাবই নতুন ব্যাকআপ হবে।',
 };
 
 const _en = {
@@ -169,4 +174,8 @@ const _en = {
   'notBackedUp': 'Not backed up — check internet',
   'backupDone': 'Backed up ✓',
   'error': 'Something went wrong, please try again',
+  'signInFailed': 'Could not connect — check the internet and try again',
+  'backupOff': 'Backup is off — tap to turn it on',
+  'useGoogleBackup':
+      'There is an earlier backup on Google.\nYes: replace this phone\'s records with it.\nNo: keep this phone\'s records and back them up instead.',
 };

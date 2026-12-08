@@ -12,6 +12,12 @@ void main() {
     expect(parseTaka('abc'), isNull);
   });
 
+  test('parseTaka rejects pasted non-numbers, negatives and absurd amounts instead of crashing', () {
+    for (final s in ['Infinity', 'NaN', '1e13', '-5']) {
+      expect(parseTaka(s), isNull, reason: s);
+    }
+  });
+
   test('money uses South-Asian grouping and the current language digits', () {
     lang.value = 'en';
     expect(money(125000000), '৳ 12,50,000');

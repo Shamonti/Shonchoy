@@ -66,6 +66,24 @@ void main() {
     expect((await repo.savings()).map((s) => s['name']), ['Old', 'Soon', 'Later', 'No date']);
   });
 
+  test('rent received twice in a month (double tap) records it once', () async {
+    await repo.saveTenant(name: 'Karim', rent: 1500000);
+    final tn = (await repo.tenants(DateTime(2026, 12))).single;
+    await Future.wait([repo.markRentPaid(tn, DateTime(2026, 12, 3)), repo.markRentPaid(tn, DateTime(2026, 12, 3))]);
+    await repo.markRentPaid(tn, DateTime(2026, 12, 20));
+    expect((await repo.entries(DateTime(2026, 12))).length, 1);
+    await repo.markRentPaid(tn, DateTime(2027, 1, 2));
+    expect((await repo.entries(DateTime(2027, 1))).length, 1, reason: 'next month is separate');
+  });
+
+  test('refresh reloads screens without triggering a backup', () async {
+    var notified = 0, written = 0;
+    repo.addListener(() => notified++);
+    repo.onWrite = () => written++;
+    repo.refresh();
+    expect((notified, written), (1, 0));
+  });
+
   test('writes notify listeners and trigger onWrite', () async {
     var notified = 0, written = 0;
     repo.addListener(() => notified++);

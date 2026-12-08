@@ -44,3 +44,5 @@ flutter build apk --release --dart-define=GOOGLE_SERVER_CLIENT_ID=1234-abc.apps.
 | Sign-in closes immediately or fails with `DEVELOPER_ERROR` / code 10 | The SHA-1 or package name doesn't match an Android OAuth client. The release APK needs the **release** SHA-1. |
 | Sign-in works, but the backup fails with 403 | The Drive API is not enabled, or the `drive.appdata` scope is missing from the consent screen. |
 | Asked to sign in again every week | The consent screen is still in "Testing"; publish it. |
+| Red "Could not connect" under the sign-in button | No internet, the app was built without `--dart-define=GOOGLE_SERVER_CLIENT_ID` (logged at launch), or the SHA-1 mismatch above. |
+| "Not backed up" stays red after connecting | The phone is waiting for its first check of the Google backup (offline at launch), or Drive permission was removed. Tap **Back up now**: it retries and shows the consent screen again if needed. |

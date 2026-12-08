@@ -6,9 +6,17 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Release key from android/key.properties (git-ignored, see README). Falls back to debug key if absent.
+// Release key from android/key.properties (git-ignored, see README).
 val keyProps = Properties().apply {
     rootProject.file("key.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+}
+
+// A debug-signed release APK can never be updated with the real key without an uninstall,
+// which wipes her local data. So refuse to build one.
+gradle.taskGraph.whenReady {
+    if (keyProps.isEmpty && allTasks.any { it.name.contains("Release") }) {
+        throw GradleException("android/key.properties is missing: release builds need the release key (see README).")
+    }
 }
 
 android {
@@ -44,7 +52,7 @@ android {
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 }

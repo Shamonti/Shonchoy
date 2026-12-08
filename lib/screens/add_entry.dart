@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 
 import '../data/repo.dart';
 import '../l10n.dart';
@@ -65,7 +64,7 @@ class _AddEntryScreenState extends State<AddEntryScreen> {
           controller: _amount,
           autofocus: widget.entry == null,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9০-৯.]'))],
+          inputFormatters: takaInput,
           style: TextStyle(fontSize: 36, fontWeight: FontWeight.bold, color: color),
           decoration: const InputDecoration(prefixText: '৳ ', hintText: '0'),
         ),

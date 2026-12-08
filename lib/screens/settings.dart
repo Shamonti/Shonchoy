@@ -16,7 +16,7 @@ class SettingsScreen extends StatelessWidget {
 
   Future<void> _restore(BuildContext context) async {
     if (!await confirm(context, t('restoreConfirm'))) return;
-    final ok = await backup.restore();
+    final ok = await backup.restore(ask: true);
     if (context.mounted)
       toast(
         context,
@@ -69,13 +69,14 @@ class SettingsScreen extends StatelessWidget {
                   children: [
                     Text(t('google'), style: Theme.of(context).textTheme.titleMedium),
                     const SizedBox(height: 8),
-                    if (backup.email == null)
+                    if (backup.email == null) ...[
+                      if (backup.failed) Text(t('signInFailed'), style: const TextStyle(color: kOut, fontWeight: FontWeight.bold)),
                       FilledButton.icon(
                         icon: const Icon(Icons.login),
                         label: Text(t('signIn')),
-                        onPressed: backup.signIn,
-                      )
-                    else ...[
+                        onPressed: backup.busy ? null : backup.signIn,
+                      ),
+                    ] else ...[
                       Text('${t('signedInAs')} ${backup.email}'),
                       const SizedBox(height: 4),
                       Text(
@@ -93,7 +94,7 @@ class SettingsScreen extends StatelessWidget {
                         onPressed: backup.busy
                             ? null
                             : () async {
-                                final ok = await backup.upload();
+                                final ok = await backup.upload(ask: true);
                                 if (context.mounted) toast(context, t(ok ? 'backupDone' : 'notBackedUp'));
                               },
                       ),

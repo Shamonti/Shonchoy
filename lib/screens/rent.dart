@@ -139,7 +139,8 @@ class _TenantFormState extends State<TenantForm> {
       ),
       TextField(
         controller: _rent,
-        keyboardType: TextInputType.number,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        inputFormatters: takaInput,
         decoration: InputDecoration(labelText: t('monthlyRent'), prefixText: '৳ '),
       ),
     ],

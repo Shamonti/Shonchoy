@@ -25,6 +25,9 @@ class Repo extends ChangeNotifier {
     onWrite?.call();
   }
 
+  /// Screens reload (e.g. a new month began while the app sat in the background). No upload.
+  void refresh() => notifyListeners();
+
   Future<List<Rec>> categories(String kind) =>
       db.query('category', where: 'kind = ?', whereArgs: [kind], orderBy: 'id');
 
@@ -97,13 +100,29 @@ class Repo extends ChangeNotifier {
     _changed();
   }
 
-  Future<void> markRentPaid(Rec tenant, DateTime day) => saveEntry(
-    categoryId: rentCategoryId,
-    amount: tenant['rent'] as int,
-    date: ymd(day),
-    note: tenant['name'] as String,
-    tenantId: tenant['id'] as int,
-  );
+  /// Records the month's rent once; a second tap in the same month does nothing.
+  /// Check and insert share one transaction, so two quick taps can't both pass the check.
+  Future<void> markRentPaid(Rec tenant, DateTime day) async {
+    final added = await db.transaction((tx) async {
+      final paid = Sqflite.firstIntValue(
+        await tx.rawQuery(
+          'SELECT EXISTS(SELECT 1 FROM entry WHERE tenant_id = ? AND date BETWEEN ? AND ?)',
+          [tenant['id'], ...monthRange(day)],
+        ),
+      );
+      if (paid == 1) return false;
+      await tx.insert('entry', {
+        'category_id': rentCategoryId,
+        'amount': tenant['rent'],
+        'date': ymd(day),
+        'note': tenant['name'],
+        'tenant_id': tenant['id'],
+        'updated_at': DateTime.now().toIso8601String(),
+      });
+      return true;
+    });
+    if (added) _changed();
+  }
 
   // ---- savings ----
 
